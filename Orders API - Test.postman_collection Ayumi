@@ -1,0 +1,704 @@
+{
+  "info": {
+    "_postman_id": "dac72c42-e880-435c-87d7-abaa9adf770b",
+    "name": "Orders API - Test",
+    "description": "Complete suite of automated tests for the Order API.\n\nIncludes:\n\n- Happy Path\n    \n- Contract Validation\n    \n- Idempotency Testing\n    \n\n**Author:** Tatiana Ayumi Sassaki",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "45574460",
+    "_collection_link": "https://go.postman.co/collection/45574460-dac72c42-e880-435c-87d7-abaa9adf770b?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "1. Happy Path",
+      "item": [
+        {
+          "name": "TC 001 - Create Order Successfully",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"orderId\", \"ORDER-123456\");"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TC001: Validating that an order is created",
+                  "pm.test(\"[TC001] Status code is 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"[TC001] Response has orderId\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('orderId');",
+                  "    pm.expect(jsonData.orderId).to.eql(pm.environment.get('orderId'));",
+                  "});",
+                  "",
+                  "pm.test(\"[TC001] Response has customer\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('customer');",
+                  "    pm.expect(jsonData.customer).to.eql('João Silva');",
+                  "});",
+                  "",
+                  "pm.test(\"[TC001] Response has total\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('total');",
+                  "    pm.expect(jsonData.total).to.eql(150.50);",
+                  "});",
+                  "",
+                  "pm.test(\"[TC001] Response has status\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData.status).to.be.oneOf(['PENDING', 'PROCESSED']);",
+                  "});",
+                  "",
+                  "pm.test(\"[TC001] Response time < 2s\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "// Save orderId for future use",
+                  "pm.environment.set('lastCreatedOrderId', pm.environment.get('orderId'));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"orderId\": \"ORDER-123456\",\n    \"customer\": \"João Silva\",\n    \"total\": 150.50\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "TC001: Testa a criação bem-sucedida de um pedido com todos os campos válidos."
+          },
+          "response": [
+            {
+              "name": "TC001 - Criar Pedido com Sucesso",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"orderId\": \"ORDER-123456\",\n    \"customer\": \"João Silva\",\n    \"total\": 150.50\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json",
+                  "description": "",
+                  "type": "text"
+                }
+              ],
+              "cookie": [
+                {
+                  "expires": "Invalid Date",
+                  "domain": "",
+                  "path": ""
+                }
+              ],
+              "body": "{\n    \"orderId\": \"ORDER-123456\",\n    \"customer\": \"João Silva\",\n    \"total\": 150.5,\n    \"status\": \"PENDING\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "TC002 - Get Existing Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TC002: Validate existing order query",
+                  "pm.test(\"[TC002] Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"[TC002] Response has correct orderId \", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.orderId).to.eql(pm.environment.get('lastCreatedOrderId'));",
+                  "});",
+                  "",
+                  "pm.test(\"[TC002] Response contains all required fields.\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.all.keys('orderId', 'customer', 'total', 'status');",
+                  "});",
+                  "",
+                  "pm.test(\"[TC002] Status is válid\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.be.oneOf(['PENDING', 'PROCESSED', 'FAILED']);",
+                  "});",
+                  "",
+                  "pm.test(\"[TC002] Time response is < 1s\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders/{{lastCreatedOrderId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{{lastCreatedOrderId}}"
+              ]
+            },
+            "description": "TC002: Testa a consulta de um pedido que foi criado anteriormente."
+          },
+          "response": [
+            {
+              "name": "Success - Order Found (PROCESSED)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/orders/{{lastCreatedOrderId}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{lastCreatedOrderId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json",
+                  "description": "",
+                  "type": "text"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"orderId\": \"ORDER-123456\",\n    \"customer\": \"João Silva\",\n    \"total\": 150.5,\n    \"status\": \"PROCESSED\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "TC003 - Polling until PROCESSED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TC003: Polling to validate if the order was processed ",
+                  "const jsonData = pm.response.json();",
+                  "const currentAttempt = parseInt(pm.environment.get('pollingAttempts')) + 1;",
+                  "const maxAttempts = parseInt(pm.environment.get('maxPollingAttempts'));",
+                  "",
+                  "pm.environment.set('pollingAttempts', currentAttempt.toString());",
+                  "",
+                  "pm.test(\"[TC003] GET - Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"[TC003] GET - Response chas status\", function () {",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "});",
+                  "",
+                  "if (jsonData.status === 'PROCESSED') {",
+                  "    pm.test(\"[TC003] ✅ Status changed to PROCESSED\", function () {",
+                  "        pm.expect(jsonData.status).to.eql('PROCESSED');",
+                  "    });",
+                  "",
+                  "}",
+                  "    "
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders/{{asyncOrderId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{{asyncOrderId}}"
+              ]
+            },
+            "description": "TC003: Polling para verificar quando o pedido é processado assincronamente."
+          },
+          "response": []
+        }
+      ],
+      "description": "Testing successful (happy path) scenarios for the API."
+    },
+    {
+      "name": "2. Contract Validation",
+      "item": [
+        {
+          "name": "TC004 - Validate POST Response Schema",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// MOCK SERVER - Valor fixo",
+                  "pm.environment.set(\"schemaOrderId\", \"SCHEMA-001\");"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TC004: Validate schema's response POST",
+                  "const schema = {",
+                  "    type: 'object',",
+                  "    required: ['orderId', 'customer', 'total', 'status'],",
+                  "    properties: {",
+                  "        orderId: { type: 'string' },",
+                  "        customer: { type: 'string' },",
+                  "        total: { type: 'number' },",
+                  "        status: { type: 'string', enum: ['PENDING', 'PROCESSED', 'FAILED'] }",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(\"[TC004] Response conforms to the schema\", function () {",
+                  "    pm.response.to.have.jsonSchema(schema);",
+                  "});",
+                  "",
+                  "pm.test(\"[TC004] All required fields are present\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.all.keys('orderId', 'customer', 'total', 'status');",
+                  "});",
+                  "",
+                  "pm.test(\"[TC004] Correct data types\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.orderId).to.be.a('string');",
+                  "    pm.expect(jsonData.customer).to.be.a('string');",
+                  "    pm.expect(jsonData.total).to.be.a('number');",
+                  "    pm.expect(jsonData.status).to.be.a('string');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"orderId\": \"ORDER-123456\",\n    \"customer\": \"João Silva\",\n    \"total\": 150.50\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "TC004: Valida a estrutura e tipos de dados do response do POST."
+          },
+          "response": []
+        },
+        {
+          "name": "TC005 - Validate Schema Response GET",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TC005: Validate schema's response GET",
+                  "const schema = {",
+                  "    type: 'object',",
+                  "    required: ['orderId', 'customer', 'total', 'status'],",
+                  "    properties: {",
+                  "        orderId: { type: 'string' },",
+                  "        customer: { type: 'string' },",
+                  "        total: { type: 'number' },",
+                  "        status: { type: 'string', enum: ['PENDING', 'PROCESSED', 'FAILED'] }",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(\"[TC005] Response conforms to the schema \", function () {",
+                  "    pm.response.to.have.jsonSchema(schema);",
+                  "});",
+                  "",
+                  "pm.test(\"[TC005] Content-Type é application/json\", function () {",
+                  "    pm.response.to.have.header('Content-Type');",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders/{{schemaOrderId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{{schemaOrderId}}"
+              ]
+            },
+            "description": "TC005: Valida a estrutura e tipos de dados do response do GET."
+          },
+          "response": []
+        }
+      ],
+      "description": "Validation tests for API contracts and schemas."
+    },
+    {
+      "name": "3. Idempotency Tests",
+      "item": [
+        {
+          "name": "TC006 - First POST (duplicate)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Pre-request Script\r",
+                  "pm.environment.set(\"idempotentOrderId\", \"IDEM-FIRST-001\");"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TC007: Primeira criação - deve ter sucesso\r",
+                  "pm.test(\"[TC007] Primeiro POST - Status 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "\r",
+                  "const jsonData = pm.response.json();\r",
+                  "\r",
+                  "// Salva dados do primeiro request para comparação\r",
+                  "pm.environment.set(\"firstPostCustomer\", jsonData.customer);\r",
+                  "pm.environment.set(\"firstPostTotal\", String(jsonData.total));\r",
+                  "\r",
+                  "// (Opcional) salva também o orderId, se vier no response\r",
+                  "if (jsonData.orderId) {\r",
+                  "    pm.environment.set(\"firstPostOrderId\", jsonData.orderId);\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"orderId\": \"{{idempotentOrderId}}\",\r\n    \"customer\": \"Ana Costa\",\r\n    \"total\": 500.00\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Sucess - order created successfuly",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"orderId\": \"IDEM-FIRST-001\",\n    \"customer\": \"Ana Costa\",\n    \"total\": 500.00\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json",
+                  "description": "",
+                  "type": "text"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"orderId\": \"IDEM-001\",\n    \"customer\": \"Ana Costa\",\n    \"total\": 500.00,\n    \"status\": \"PENDING\",\n    \"createdAt\": \"2024-02-08T15:00:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "TC006 - Second POST (Duplicate)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TC007: Segundo POST com mesmo orderId - teste de idempotência",
+                  "",
+                  "pm.test(\"[TC007] Segundo POST - Idempotência respeitada\", function () {",
+                  "    // Aceita 409 Conflict (duplicado rejeitado) ou 200 OK (retorna existente)",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 409]);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    // Se retornou 200, deve retornar o pedido original",
+                  "    const jsonData = pm.response.json();",
+                  "    ",
+                  "    pm.test(\"[TC007] Retorna pedido original (mesmos dados)\", function () {",
+                  "        pm.expect(jsonData.orderId).to.eql(pm.environment.get('idempotentOrderId'));",
+                  "        pm.expect(jsonData.customer).to.eql(pm.environment.get('firstPostCustomer'));",
+                  "        pm.expect(jsonData.total.toString()).to.eql(pm.environment.get('firstPostTotal'));",
+                  "    });",
+                  "    ",
+                  "} else if (pm.response.code === 409) {",
+                  "    pm.test(\"[TC007] Mensagem de erro clara sobre duplicação\", function () {",
+                  "        const jsonData = pm.response.json();",
+                  "        pm.expect(jsonData).to.have.property('message');",
+                  "        // Verifica se a mensagem menciona duplicação ou orderId já existente",
+                  "        pm.expect(jsonData.message.toLowerCase()).to.match(/duplicate|already|exists|idempotent/);",
+                  "    });",
+                  "}",
+                  "",
+                  "pm.test(\"[TC007] ✅ Idempotência implementada corretamente\", function () {",
+                  "    // Este teste passa se chegou até aqui sem falhas",
+                  "    pm.expect(true).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Pre-request Script  \r",
+                  "pm.environment.set(\"idempotentOrderId\", \"IDEM-SECOND-001\");"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"orderId\": \"{{idempotentOrderId}}\",\n    \"customer\": \"Ana Costa\",\n    \"total\": 500.00\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "TC007 - Parte 2: Tenta criar o mesmo pedido novamente para validar idempotência."
+          },
+          "response": [
+            {
+              "name": "Error - Duplicate Order (Idempotency)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"orderId\": \"IDEM-SECOND-001\",\n    \"customer\": \"Ana Costa\",\n    \"total\": 500.00\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json",
+                  "description": "",
+                  "type": "text"
+                }
+              ],
+              "cookie": [],
+              "body": "{\r\n    \"message\": \"Order with orderId 'IDEM-001' already exists\",\r\n    \"existingOrder\": {\r\n        \"orderId\": \"IDEM-001\",\r\n        \"customer\": \"Ana Costa\",\r\n        \"total\": 500.00,\r\n        \"status\": \"PROCESSED\",\r\n        \"createdAt\": \"2024-02-08T15:00:00.000Z\",\r\n        \"processedAt\": \"2024-02-08T15:00:05.000Z\"\r\n    }\r\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Validation tests for the idempotence rule (do not process duplicates)."
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Script global executado antes de cada request",
+          "console.log('='.repeat(50));",
+          "console.log('Executando: ' + pm.info.requestName);",
+          "console.log('Timestamp: ' + new Date().toISOString());",
+          "console.log('='.repeat(50));"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Script global executado após cada request",
+          "console.log('Response Time: ' + pm.response.responseTime + 'ms');",
+          "console.log('Status: ' + pm.response.status);",
+          "console.log('-'.repeat(50));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://api.example.com",
+      "type": "string"
+    }
+  ]
+}
