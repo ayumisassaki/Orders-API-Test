@@ -1,33 +1,34 @@
 # Orders API - Test Suite
 
-Testes automatizados de API para o sistema de pedidos usando Postman.
+Automated API testing for the ordering system using Postman.
 
-## 📋 Sobre
+## 📋 About
 
-Este repositório contém testes automatizados que cobrem:
+This repository contains automated tests that cover:
+
 - Happy path
-- Validação de contrato
-- Testes de idempotência
+- Contract validation
+- Idempotence testing
 
-## 🛠️ Tecnologias
+## 🛠️ Technologies
 
 - Postman
 
-## 📊 Casos de Teste
+## 📊 Test Cases
 
-| ID | Teste | Status |
+| ID | Test | Status |
 |----|-------|--------|
 | TC001 | Happy Path | ✅ Pass |
 | TC002 | Get Order | ✅ Pass |
 | TC003 | Polling PROCESSED | ✅ Pass |
-| TC004 | Validar POST  | ✅ Pass |
-| TC005 | Validar Schema  | ✅ Pass |
-| TC006 | Idempotência 1º POST| ✅ Pass |
-| TC006-2 | Idempotência 2º POST | ✅ Pass  |
+| TC004 | Validate POST  | ✅ Pass |
+| TC005 | Validate Schema  | ✅ Pass |
+| TC006 | Idempotence 1º POST| ✅ Pass |
+| TC006-2 | Idempotence 2º POST | ✅ Pass  |
 
-**Resultado:** 6/7 testes passando (85.7%)
+**Result:** 6/7 tests approved (85.7%)
 
-## 📝 Documentação
+## 📝 Documentation
 
-- [Plano de Testes](https://docs.google.com/document/d/1Eb8w8t_uGwOEC7TVBeUL5JZF4e1V3DRLnTfO7tCxExA/edit?usp=sharing)
+- [Test Plan](https://docs.google.com/document/d/1Eb8w8t_uGwOEC7TVBeUL5JZF4e1V3DRLnTfO7tCxExA/edit?usp=sharing)
 - [Bug Reports](https://docs.google.com/document/d/18ZuPp06GCb6vxRzv-BN_IU8oI4i5OMDXS9X7WqZRCME/edit?usp=sharing)
